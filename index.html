@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-900">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juani & Cami: The Oral Exam of Love</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        chalkboard: '#1e293b',
+                        chalkGreen: '#14532d',
+                        romanticPink: '#f43f5e',
+                        romanticPurple: '#8b5cf6',
+                        softGold: '#f59e0b'
+                    },
+                    fontFamily: {
+                        fredoka: ['Fredoka', 'sans-serif'],
+                        nunito: ['Nunito', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            user-select: none;
+        }
+        .font-heading {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .chalkboard-bg {
+            background-color: #0f172a;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .heart-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+        .pulse-glow {
+            animation: pulseGlow 2s infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(244, 63, 94, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(244, 63, 94, 0.8); }
+        }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #f43f5e;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="h-full text-slate-100 chalkboard-bg flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Top Header / Bar -->
+    <header class="w-full max-w-4xl mx-auto p-4 flex justify-between items-center z-20">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-pink-500 to-purple-600 flex items-center justify-center shadow-lg text-white font-bold text-xl font-heading">
+                📚
+            </div>
+            <div>
+                <h1 class="font-heading font-bold text-lg md:text-xl text-pink-400 leading-tight">Juani & Cami</h1>
+                <p class="text-xs text-slate-400">The English Teacher's Romantic Quest</p>
+            </div>
+        </div>
+
+        <!-- Audio & Meter Controls -->
+        <div class="flex items-center space-x-4">
+            <button id="bgmToggle" onclick="toggleAudio()" class="px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300 flex items-center gap-2 transition">
+                <i id="bgmIcon" class="fas fa-volume-mute text-pink-400"></i>
+                <span id="bgmLabel">Música</span>
+            </button>
+            
+            <div class="hidden sm:flex items-center space-x-2 bg-slate-800/80 px-3 py-1.5 rounded-full border border-slate-700">
+                <i class="fas fa-heart text-pink-500 animate-pulse text-sm"></i>
+                <span class="text-xs text-slate-300">Cami Meter:</span>
+                <span id="headerMeter" class="text-xs font-bold text-pink-400 font-heading">0%</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="w-full max-w-3xl mx-auto px-4 py-2 flex-grow flex flex-col justify-center items-center relative z-10">
+        
+        <div id="gameCard" class="w-full glass-panel rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden transition-all duration-500 min-h-[520px] flex flex-col justify-between">
+            
+            <!-- Dynamic Progress Bar -->
+            <div class="w-full bg-slate-800/80 h-2.5 rounded-full mb-6 overflow-hidden p-0.5 border border-slate-700">
+                <div id="progressBar" class="bg-gradient-to-r from-pink-500 via-purple-500 to-rose-400 h-full rounded-full transition-all duration-500" style="width: 10%;"></div>
+            </div>
+
+            <!-- DYNAMIC SCREEN CONTENT AREA -->
+            <div id="screenContent" class="flex-grow flex flex-col justify-center">
+                <!-- Content will be injected via JS -->
+            </div>
+
+            <!-- Footer / Control Buttons inside card -->
+            <div id="cardFooter" class="mt-6 pt-4 border-t border-slate-800 flex justify-between items-center text-xs text-slate-400">
+                <span id="chapterLabel"><i class="fas fa-graduation-cap text-purple-400 mr-1"></i> Capítulo 1: Flashback</span>
+                <span class="italic text-pink-300">Basado en hechos ridículamente reales</span>
+            </div>
+        </div>
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="w-full text-center py-3 text-xs text-slate-500 z-10">
+        Hecho con ❤️, algo de té y mucho *Present Perfect* para Cami.
+    </footer>
+
+    <!-- Custom Modal Container -->
+    <div id="customModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-panel p-6 rounded-2xl max-w-md w-full border border-pink-500/30 text-center space-y-4 shadow-2xl">
+            <div id="modalIcon" class="text-4xl text-pink-400">❤️</div>
+            <h3 id="modalTitle" class="text-xl font-bold font-heading text-white">Mensaje</h3>
+            <p id="modalBody" class="text-sm text-slate-300 leading-relaxed"></p>
+            <button onclick="closeModal()" class="w-full py-2.5 bg-gradient-to-r from-pink-500 to-purple-600 rounded-xl font-bold text-white shadow-lg hover:opacity-90 transition">
+                Continuar
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const state = {
+            step: 0,
+            interestMeter: 15,
+            friendzoneLevel: 0,
+            grammarScore: 0,
+            userName: "Juani",
+            targetName: "Cami",
+            audioStarted: false,
+            bgmPlaying: false,
+            selectedDate: null
+        };
+
+        // Sound System with Tone.js
+        let synth, polySynth;
+
+        function initAudio() {
+            if (state.audioStarted) return;
+            Tone.start();
+            synth = new Tone.Synth().toDestination();
+            polySynth = new Tone.PolySynth(Tone.Synth).toDestination();
+            polySynth.volume.value = -12;
+            state.audioStarted = true;
+        }
+
+        function playNote(note, duration = "8n") {
+            if (!state.audioStarted) return;
+            try {
+                synth.triggerAttackRelease(note, duration);
+            } catch(e) {}
+        }
+
+        function playChord(notes) {
+            if (!state.audioStarted) return;
+            try {
+                polySynth.triggerAttackRelease(notes, "4n");
+            } catch(e) {}
+        }
+
+        function toggleAudio() {
+            initAudio();
+            const btn = document.getElementById('bgmToggle');
+            const icon = document.getElementById('bgmIcon');
+            const label = document.getElementById('bgmLabel');
+
+            if (!state.bgmPlaying) {
+                state.bgmPlaying = true;
+                icon.className = "fas fa-volume-up text-pink-400";
+                label.innerText = "Música ON";
+                startCuteBGM();
+                playNote("C5");
+            } else {
+                state.bgmPlaying = false;
+                icon.className = "fas fa-volume-mute text-slate-400";
+                label.innerText = "Música Mute";
+                if (window.bgmLoop) clearInterval(window.bgmLoop);
+            }
+        }
+
+        function startCuteBGM() {
+            if (window.bgmLoop) clearInterval(window.bgmLoop);
+            const notes = [
+                ["C4", "E4", "G4"],
+                ["A3", "C4", "E4"],
+                ["F3", "A3", "C4"],
+                ["G3", "B3", "D4"]
+            ];
+            let idx = 0;
+            window.bgmLoop = setInterval(() => {
+                if (state.bgmPlaying) {
+                    playChord(notes[idx % notes.length]);
+                    idx++;
+                }
+            }, 1200);
+        }
+
+        function updateMeter(amount) {
+            state.interestMeter = Math.min(100, Math.max(0, state.interestMeter + amount));
+            const headerMeter = document.getElementById('headerMeter');
+            if (headerMeter) {
+                headerMeter.innerText = `${state.interestMeter}%`;
+            }
+            // FX trigger
+            if (amount > 0) playNote("E5");
+        }
+
+        function setProgressBar(percent) {
+            document.getElementById('progressBar').style.width = `${percent}%`;
+        }
+
+        function setChapterLabel(text) {
+            document.getElementById('chapterLabel').innerHTML = `<i class="fas fa-graduation-cap text-purple-400 mr-1"></i> ${text}`;
+        }
+
+        function showModal(title, text, icon = "❤️") {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalBody').innerText = text;
+            document.getElementById('modalIcon').innerText = icon;
+            document.getElementById('customModal').classList.remove('hidden');
+            playNote("G4");
+        }
+
+        function closeModal() {
+            document.getElementById('customModal').classList.add('hidden');
+        }
+
+        
+        // --- SCREEN 0: Intro ---
+        function renderIntro() {
+            setProgressBar(10);
+            setChapterLabel("Introducción");
+
+            const container = document.getElementById('screenContent');
+            container.innerHTML = `
+                <div class="text-center space-y-6 animate-fade-in">
+                    <div class="inline-block p-4 rounded-full bg-pink-500/10 border border-pink-500/20 mb-2 heart-float">
+                        <span class="text-5xl">🇬🇧❤️🍎</span>
+                    </div>
+                    <h2 class="text-3xl md:text-4xl font-extrabold font-heading text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-purple-300 to-rose-400">
+                        Juani & Cami: The Oral Exam of Love
+                    </h2>
+                    <p class="text-sm md:text-base text-slate-300 max-w-xl mx-auto leading-relaxed">
+                        Estudiaron juntos en el profesorado de inglés hace muchos años. Se distanciaron, pero Juani **sigue esperando a que Cami le dé bola**.
+                    </p>
+                    <div class="bg-slate-800/60 p-4 rounded-2xl border border-slate-700/80 text-left text-xs md:text-sm text-slate-300 space-y-2 max-w-lg mx-auto">
+                        <div class="flex items-center text-pink-400 font-bold mb-1">
+                            <i class="fas fa-info-circle mr-2"></i> REGLAS DEL PROFESORADO:
+                        </div>
+                        <p>• Tu objetivo: Salir de la *Friendzone* mediante gramática, humor y elegancia.</p>
+                        <p>• Responderás preguntas clave, armarás el *Lesson Plan* ideal y esquivarás el olvido.</p>
+                    </div>
+                    <button onclick="nextStep(1)" class="pulse-glow px-8 py-3.5 bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-bold rounded-2xl shadow-xl text-lg font-heading transform transition hover:-translate-y-0.5 active:translate-y-0">
+                        Empezar la Clase de Amor <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        // --- SCREEN 1: Flashback Profesorado ---
+        function renderFlashback() {
+            setProgressBar(25);
+            setChapterLabel("Capítulo 1: El Aula de Fonética");
+
+            const container = document.getElementById('screenContent');
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <div class="bg-slate-800/80 p-5 rounded-2xl border border-purple-500/30">
+                        <div class="text-xs font-bold text-purple-400 uppercase tracking-wider mb-1">
+                            <i class="fas fa-history mr-1"></i> Años atrás... Aula 204
+                        </div>
+                        <p class="text-slate-200 text-sm md:text-base leading-relaxed">
+                            La profesora explicaba la diferencia entre los símbolos fonéticos <span class="text-pink-400 font-bold font-mono">/i:/</span> y <span class="text-purple-400 font-bold font-mono">/I/</span>. Mientras todos tomaban apuntes desesperados, <strong>Juani</strong> solo podía mirar disimuladamente a <strong>Cami</strong> de reojo.
+                        </p>
+                    </div>
+
+                    <div class="bg-pink-950/30 p-4 rounded-2xl border border-pink-500/20 text-center">
+                        <p class="italic text-pink-200 text-sm">
+                            "Si Cami fuera un tiempo verbal, sería el Present Perfect: porque empezó en el pasado y sigue afectando mi presente."
+                        </p>
+                    </div>
+
+                    <h3 class="font-heading font-bold text-lg text-slate-100 mt-4">
+                        ¿Qué hizo Juani en ese momento pedagógico crucial?
+                    </h3>
+
+                    <div class="grid grid-cols-1 gap-3">
+                        <button onclick="chooseOption(1, 'A')" class="p-4 rounded-xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700 text-left text-sm font-semibold transition flex items-center justify-between group">
+                            <span>A) Le pasó un papelito con un poema fonético absurdamente cursi.</span>
+                            <i class="fas fa-paper-plane text-slate-500 group-hover:text-pink-400 transition"></i>
+                        </button>
+                        <button onclick="chooseOption(1, 'B')" class="p-4 rounded-xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700 text-left text-sm font-semibold transition flex items-center justify-between group">
+                            <span>B) Le pidió que estudiaran juntos *Grammar 1* para disimular.</span>
+                            <i class="fas fa-book-open text-slate-500 group-hover:text-purple-400 transition"></i>
+                        </button>
+                        <button onclick="chooseOption(1, 'C')" class="p-4 rounded-xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700 text-left text-sm font-semibold transition flex items-center justify-between group">
+                            <span>C) Se quedó congelado sin hacer nada y esperó varios años... (La vía histórica).</span>
+                            <i class="fas fa-clock text-slate-500 group-hover:text-amber-400 transition"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function chooseOption(chapter, choice) {
+            initAudio();
+            if (chapter === 1) {
+                if (choice === 'A') {
+                    updateMeter(20);
+                    showModal("¡Qué valentía fonética!", "Cami sonrió al leer el papelito. +20% Interés de Cami por audaz.", "📜");
+                } else if (choice === 'B') {
+                    updateMeter(15);
+                    showModal("Estrategia Clásica", "Cami aceptó estudiar. Aprobaron Grammar, pero Juani quedó en zona de estudios. +15% Interés.", "📘");
+                } else {
+                    updateMeter(5);
+                    showModal("El Camino Real", "Juani esperó y esperó. ¡Sigue esperando! Pero la perseverancia vale. +5% Interés.", "⏳");
+                }
+                nextStep(2);
+            }
+        }
+
+        // --- SCREEN 2: Grammar & Flirting Mini Quiz ---
+        function renderGrammarQuiz() {
+            setProgressBar(40);
+            setChapterLabel("Capítulo 2: The Grammar of Love");
+
+            const container = document.getElementById('screenContent');
+            container.innerHTML = `
+                <div class="space-y-5">
+                    <div class="text-center">
+                        <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 text-xs font-bold font-mono">
+                            MINI-EXAMEN INTERACTIVO
+                        </span>
+                        <h3 class="text-xl md:text-2xl font-bold font-heading text-white mt-2">
+                            Corrige la frase de amor de Juani
+                        </h3>
+                        <p class="text-xs md:text-sm text-slate-400">
+                            Ayuda a Juani a enviarle un mensaje por Instagram a Cami sin cometer errores gramaticales (ni de timidez).
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 font-mono text-xs md:text-sm text-green-400 space-y-2">
+                        <p class="text-slate-500">// Juani's draft message to Cami:</p>
+                        <p>"Hey Cami! I <span class="bg-pink-500/30 text-pink-300 px-1.5 py-0.5 rounded border border-pink-500/50 underline">[???]</span> about you since our last Phonetics class. Do you fancy a coffee?"</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+                        <button onclick="checkGrammar('thought')" class="p-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-center font-bold text-sm transition">
+                            A) "thought"<br><span class="text-xs font-normal text-slate-400">(Simple Past)</span>
+                        </button>
+                        <button onclick="checkGrammar('have been thinking')" class="p-4 rounded-2xl bg-slate-800 hover:bg-pink-900/40 hover:border-pink-500/50 border border-slate-700 text-center font-bold text-sm text-pink-300 transition">
+                            B) "have been thinking"<br><span class="text-xs font-normal text-slate-400">(Present Perfect Cont.)</span>
+                        </button>
+                        <button onclick="checkGrammar('am think')" class="p-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-center font-bold text-sm transition">
+                            C) "am think"<br><span class="text-xs font-normal text-red-400">(Directly to Jail)</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkGrammar(answer) {
+            initAudio();
+            if (answer === 'have been thinking') {
+                updateMeter(25);
+                showModal("¡Cami está impresionada!", "Gramática impecable + romanticismo continuo. Cami respondió: 'Jajaja ¡Hola Juani! Que lindo saber de vos!' (+25% Interés)", "✨");
+                nextStep(3);
+            } else if (answer === 'thought') {
+                updateMeter(10);
+                showModal("Aprobado Raspando", "Aceptable, aunque un poco distante. Cami tardó 4 horas en responder. (+10% Interés)", "👍");
+                nextStep(3);
+            } else {
+                showModal("¡Error de Profesorado!", "Esa gramática le dio un escalofrío a Cami. Reinténtalo por el honor de la carrera.", "❌");
+            }
+        }
+
+        // --- SCREEN 3: Arcade Mini-Game "Dodging the Friendzone" ---
+        function renderArcadeGame() {
+            setProgressBar(60);
+            setChapterLabel("Capítulo 3: Esquivando la Friendzone");
+
+            const container = document.getElementById('screenContent');
+            container.innerHTML = `
+                <div class="space-y-4 text-center">
+                    <h3 class="text-xl font-bold font-heading text-white">
+                        ¡Esquiva los 'Visto en Azul' y atrapa los 'Cafés'!
+                    </h3>
+                    <p class="text-xs text-slate-300">
+                        Usa las **flechas (← / →)** o toca los **botones en pantalla** para mover a Juani.
+                    </p>
+
+                    <!-- Game Canvas Area -->
+                    <div class="relative w-full max-w-md mx-auto aspect-[4/3] bg-slate-950 rounded-2xl border-2 border-purple-500/40 overflow-hidden shadow-inner flex flex-col items-center justify-center">
+                        <canvas id="arcadeCanvas" class="w-full h-full block"></canvas>
+                        
+                        <!-- Overlay for game start/over -->
+                        <div id="arcadeOverlay" class="absolute inset-0 bg-slate-950/85 flex flex-col items-center justify-center p-4 text-center z-10">
+                            <span class="text-4xl mb-2">🏃‍♂️💨</span>
+                            <h4 class="text-lg font-bold font-heading text-pink-400">Desafío del Profesorado</h4>
+                            <p class="text-xs text-slate-300 max-w-xs mb-4">
+                                Junta 5 íconos de Té/Café ☕ o Corazones ❤️ para invitar a Cami. Evita las trabas de la Friendzone 🛑.
+                            </p>
+                            <button onclick="startArcadeGame()" class="px-6 py-2.5 bg-gradient-to-r from-pink-500 to-purple-600 font-bold rounded-xl text-sm shadow-lg text-white hover:opacity-90">
+                                ¡Iniciar Carrera!
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Touch Controls for Mobile -->
+                    <div class="flex justify-center gap-4 pt-1 sm:hidden">
+                        <button id="btnLeft" class="px-6 py-3 bg-slate-800 active:bg-pink-600 rounded-xl border border-slate-700 text-xl font-bold">◄ Left</button>
+                        <button id="btnRight" class="px-6 py-3 bg-slate-800 active:bg-pink-600 rounded-xl border border-slate-700 text-xl font-bold">Right ►</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        let arcadeLoop = null;
+        function startArcadeGame() {
+            initAudio();
+            document.getElementById('arcadeOverlay').classList.add('hidden');
+            const canvas = document.getElementById('arcadeCanvas');
+            const ctx = canvas.getContext('2d');
+
+            // Responsive resolution setup
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.clientHeight;
+
+            let playerX = canvas.width / 2;
+            const playerWidth = 40;
+            const playerHeight = 40;
+            let score = 0;
+            let items = [];
+            let gameActive = true;
+
+            // Inputs
+            let keys = { left: false, right: false };
+            
+            const handleKeyDown = (e) => {
+                if (e.key === 'ArrowLeft') keys.left = true;
+                if (e.key === 'ArrowRight') keys.right = true;
+            };
+            const handleKeyUp = (e) => {
+                if (e.key === 'ArrowLeft') keys.left = false;
+                if (e.key === 'ArrowRight') keys.right = false;
+            };
+
+            window.addEventListener('keydown', handleKeyDown);
+            window.addEventListener('keyup', handleKeyUp);
+
+            // Touch events
+            const btnLeft = document.getElementById('btnLeft');
+            const btnRight = document.getElementById('btnRight');
+
+            if (btnLeft && btnRight) {
+                btnLeft.ontouchstart = (e) => { e.preventDefault(); keys.left = true; };
+                btnLeft.ontouchend = (e) => { e.preventDefault(); keys.left = false; };
+                btnRight.ontouchstart = (e) => { e.preventDefault(); keys.right = true; };
+                btnRight.ontouchend = (e) => { e.preventDefault(); keys.right = false; };
+            }
+
+            function spawnItem() {
+                const isGood = Math.random() > 0.35;
+                items.push({
+                    x: Math.random() * (canvas.width - 30),
+                    y: -30,
+                    type: isGood ? (Math.random() > 0.5 ? '☕' : '❤️') : (Math.random() > 0.5 ? '💬' : '🚫'),
+                    isGood: isGood,
+                    speed: 2 + Math.random() * 2
+                });
+            }
+
+            let spawnTimer = 0;
+
+            function update() {
+                if (!gameActive) return;
+
+                // Move Player
+                if (keys.left && playerX > 0) playerX -= 5;
+                if (keys.right && playerX < canvas.width - playerWidth) playerX += 5;
+
+                // Spawn Items
+                spawnTimer++;
+                if (spawnTimer % 35 === 0) {
+                    spawnItem();
+                }
+
+                // Update Items
+                for (let i = items.length - 1; i >= 0; i--) {
+                    let it = items[i];
+                    it.y += it.speed;
+
+                    // Collision Check
+                    if (
+                        it.y + 20 >= canvas.height - playerHeight &&
+                        it.x >= playerX - 15 &&
+                        it.x <= playerX + playerWidth
+                    ) {
+                        if (it.isGood) {
+                            score++;
+                            playNote("G5");
+                        } else {
+                            playNote("C3");
+                        }
+                        items.splice(i, 1);
+                        continue;
+                    }
+
+                    // Remove out of bounds
+                    if (it.y > canvas.height) {
+                        items.splice(i, 1);
+                    }
+                }
+
+                // Draw
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                // Draw Background grid lines
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+                ctx.beginPath();
+                for (let x = 0; x < canvas.width; x += 20) {
+                    ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height);
+                }
+                ctx.stroke();
+
+                // Draw Player (Juani emoji/avatar)
+                ctx.font = '30px sans-serif';
+                ctx.fillText('🕺', playerX, canvas.height - 10);
+
+                // Draw Items
+                items.forEach(it => {
+                    ctx.font = '22px sans-serif';
+                    ctx.fillText(it.type, it.x, it.y);
+                });
+
+                // Draw Score
+                ctx.fillStyle = '#f43f5e';
+                ctx.font = 'bold 14px Fredoka';
+                ctx.fillText(`Puntos Citas: ${score} / 5`, 10, 25);
+
+                if (score >= 5) {
+                    gameActive = false;
+                    window.removeEventListener('keydown', handleKeyDown);
+                    window.removeEventListener('keyup', handleKeyUp);
+                    updateMeter(30);
+                    showModal("¡Victoria en el juego!", "Juani juntó suficiente coraje y café para armar el plan perfecto. (+30% Interés)", "🏆");
+                    nextStep(4);
+                } else {
+                    arcadeLoop = requestAnimationFrame(update);
+                }
+            }
+
+            update();
+        }
+
+        // --- SCREEN 4: Lesson Plan for the Date ---
+        function renderLessonPlan() {
+            setProgressBar(80);
+            setChapterLabel("Capítulo 4: The Lesson Plan of the Date");
+
+            const container = document.getElementById('screenContent');
+            container.innerHTML = `
+                <div class="space-y-5">
+                    <div class="text-center">
+                        <span class="px-3 py-1 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30 text-xs font-bold font-mono">
+                            PLANIFICACIÓN DIDÁCTICA
+                        </span>
+                        <h3 class="text-2xl font-bold font-heading text-white mt-1">
+                            Diseña la Cita Ideal
+                        </h3>
+                        <p class="text-xs md:text-sm text-slate-300">
+                            Todo buen profesor de inglés necesita un *Lesson Plan* detallado. ¿Cuál es la actividad elegida para el reencuentro?
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                        <div onclick="selectDateOption('coffee')" id="date-coffee" class="p-4 rounded-2xl bg-slate-800 border-2 border-slate-700 hover:border-pink-500 cursor-pointer transition flex flex-col items-center text-center space-y-2 group">
+                            <span class="text-4xl group-hover:scale-110 transition transform">☕</span>
+                            <h4 class="font-bold text-sm text-pink-300">Café y Charla Histórica</h4>
+                            <p class="text-xs text-slate-400">Ponerse al día con anécdotas del profesorado, té de saquito y risas sin presión.</p>
+                        </div>
+
+                        <div onclick="selectDateOption('beer')" id="date-beer" class="p-4 rounded-2xl bg-slate-800 border-2 border-slate-700 hover:border-pink-500 cursor-pointer transition flex flex-col items-center text-center space-y-2 group">
+                            <span class="text-4xl group-hover:scale-110 transition transform">🍷</span>
+                            <h4 class="font-bold text-sm text-purple-300">Vinito & Tapeo</h4>
+                            <p class="text-xs text-slate-400">Ambiente cálido, luces tenues, para charlar de la vida actual y el futuro.</p>
+                        </div>
+
+                        <div onclick="selectDateOption('escape')" id="date-escape" class="p-4 rounded-2xl bg-slate-800 border-2 border-slate-700 hover:border-pink-500 cursor-pointer transition flex flex-col items-center text-center space-y-2 group">
+                            <span class="text-4xl group-hover:scale-110 transition transform">🕵️‍♀️</span>
+                            <h4 class="font-bold text-sm text-amber-300">Escape Room en Inglés</h4>
+                            <p class="text-xs text-slate-400">Resolver acertijos juntos como en los viejos parciales grupales.</p>
+                        </div>
+                    </div>
+
+                    <div class="text-center pt-3">
+                        <button id="btnConfirmDate" onclick="confirmDate()" disabled class="px-8 py-3 bg-slate-700 text-slate-500 font-bold rounded-2xl text-base transition cursor-not-allowed">
+                            Confirmar Plan de Clase
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectDateOption(type) {
+            initAudio();
+            state.selectedDate = type;
+            ['coffee', 'beer', 'escape'].forEach(id => {
+                const el = document.getElementById(`date-${id}`);
+                if (id === type) {
+                    el.classList.add('border-pink-500', 'bg-pink-950/30', 'scale-[1.02]');
+                    el.classList.remove('border-slate-700', 'bg-slate-800');
+                } else {
+                    el.classList.remove('border-pink-500', 'bg-pink-950/30', 'scale-[1.02]');
+                    el.classList.add('border-slate-700', 'bg-slate-800');
+                }
+            });
+
+            const btn = document.getElementById('btnConfirmDate');
+            btn.disabled = false;
+            btn.className = "px-8 py-3 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-bold rounded-2xl text-base shadow-lg transition transform hover:scale-105";
+        }
+
+        function confirmDate() {
+            initAudio();
+            updateMeter(20);
+            nextStep(5);
+        }
+
+        // --- SCREEN 5: The Finale / The Real Invitation ---
+        function renderFinale() {
+            setProgressBar(100);
+            setChapterLabel("Examen Final: El Veredicto");
+
+            // Trigger Victory Confetti
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            }
+
+            const container = document.getElementById('screenContent');
+            
+            let planText = "tomar un cafecito";
+            if (state.selectedDate === 'beer') planText = "tomar un vinito";
+            if (state.selectedDate === 'escape') planText = "un Escape Room";
+
+            container.innerHTML = `
+                <div class="text-center space-y-6 animate-fade-in my-auto">
+                    <div class="inline-block p-4 rounded-full bg-gradient-to-tr from-pink-500 to-purple-600 text-white text-5xl shadow-xl pulse-glow">
+                        🎓💌
+                    </div>
+
+                    <h2 class="text-3xl md:text-4xl font-extrabold font-heading text-pink-400">
+                        ¡Cami, el Examen de Amor está Aprobado!
+                    </h2>
+
+                    <div class="bg-slate-800/90 p-6 rounded-2xl border border-pink-500/40 max-w-lg mx-auto text-left space-y-3 text-sm md:text-base leading-relaxed">
+                        <p class="text-slate-200">
+                            Pasaron los años, aprendimos gramática, fonética y lección de vida. Pero hay cosas que no cambian: <strong>Juani sigue queriendo esa oportunidad para salir con vos.</strong>
+                        </p>
+                        <p class="text-slate-300 text-xs md:text-sm italic border-l-2 border-pink-400 pl-3">
+                            "Propuesta oficial: Salir a <strong>${planText}</strong>, ponernos al día, reírnos de los viejos tiempos y ver qué pasa sin la presión de un examen."
+                        </p>
+                    </div>
+
+                    <!-- Interactive Acceptance Buttons -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+                        <button onclick="acceptInvitation()" class="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-extrabold rounded-2xl shadow-xl font-heading text-lg transform hover:scale-105 transition">
+                            💖 ¡Acepto la cita, Juani!
+                        </button>
+                        <button id="noBtn" onmouseover="dodgeNoButton()" onclick="dodgeNoButton()" class="w-full sm:w-auto px-6 py-3.5 bg-slate-800 text-slate-400 font-bold rounded-2xl border border-slate-700 text-sm">
+                            Lo tengo que pensar... 😜
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function acceptInvitation() {
+            initAudio();
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 200,
+                    spread: 100,
+                    origin: { y: 0.5 }
+                });
+            }
+
+            showModal(
+                "¡CITA CONFIRMADA! 🎉", 
+                "¡Juani acaba de celebrar en secreto! Prepará la agenda porque el 'Present Perfect' se convirtió en el mejor plan del presente.", 
+                "🥂"
+            );
+
+            // Optional sound explosion
+            if (state.audioStarted) {
+                playNote("C5", "4n");
+                setTimeout(() => playNote("E5", "4n"), 150);
+                setTimeout(() => playNote("G5", "2n"), 300);
+            }
+        }
+
+        function dodgeNoButton() {
+            const btn = document.getElementById('noBtn');
+            if (!btn) return;
+            const x = Math.random() * (window.innerWidth - 200) - (window.innerWidth / 2 - 100);
+            const y = Math.random() * 100 - 50;
+            btn.style.transform = `translate(${x}px, ${y}px)`;
+            btn.innerText = "¡Opción inválida! 😉";
+        }
+
+        function nextStep(stepNumber) {
+            state.step = stepNumber;
+            if (stepNumber === 1) renderFlashback();
+            else if (stepNumber === 2) renderGrammarQuiz();
+            else if (stepNumber === 3) renderArcadeGame();
+            else if (stepNumber === 4) renderLessonPlan();
+            else if (stepNumber === 5) renderFinale();
+        }
+
+        // Initialize Game on Window Load
+        window.onload = function() {
+            renderIntro();
+        };
+    </script>
+</body>
+</html>
